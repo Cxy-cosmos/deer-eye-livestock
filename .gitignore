@@ -1,0 +1,21 @@
+# 内置 Python 运行时（约 307 MB，体积过大不入库；本地可用 requirements.txt 重建或从交付包复制）
+runtime/
+
+# 运行日志与临时状态
+logs/
+*.log
+__pycache__/
+app/__pycache__/
+*.pyc
+app/.deer.lock
+app/.deer_sentry.json
+app/.deer_sentry.lock
+app/.deer_state.json
+app/.live_url
+
+# 含密钥的本机配置（请复制 *.example.json 为对应文件名后填入自己的密钥）
+app/llm_config.json
+app/notify_config.json
+
+# 旧的工作笔记
+.codebuddy/

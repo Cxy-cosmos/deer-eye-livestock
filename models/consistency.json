@@ -1,0 +1,143 @@
+{
+  "conf": 0.25,
+  "iou": 0.45,
+  "frames": [
+    0,
+    200,
+    500,
+    800,
+    1100
+  ],
+  "groups": {
+    "行为": {
+      "pt_detections": 8,
+      "onnx_detections": 8,
+      "matched": 8,
+      "match_rate": 1.0,
+      "cls_agree": 1.0,
+      "mean_conf_diff": 0.00121,
+      "mean_iou": 0.9945,
+      "pass": true,
+      "detail": [
+        {
+          "video": "VIDEO_20241105_144627689.mp4",
+          "frame": 0,
+          "pt": 2,
+          "onnx": 2,
+          "matched": 2
+        },
+        {
+          "video": "VIDEO_20241105_144627689.mp4",
+          "frame": 200,
+          "pt": 2,
+          "onnx": 2,
+          "matched": 2
+        },
+        {
+          "video": "VIDEO_20241105_144627689.mp4",
+          "frame": 500,
+          "pt": 2,
+          "onnx": 2,
+          "matched": 2
+        },
+        {
+          "video": "VIDEO_20241105_144627689.mp4",
+          "frame": 800,
+          "pt": 1,
+          "onnx": 1,
+          "matched": 1
+        },
+        {
+          "video": "VIDEO_20241105_144627689.mp4",
+          "frame": 1100,
+          "pt": 0,
+          "onnx": 0,
+          "matched": 0
+        },
+        {
+          "video": "VIDEO_20250423_123104907.mp4",
+          "frame": 0,
+          "pt": 1,
+          "onnx": 1,
+          "matched": 1
+        },
+        {
+          "video": "VIDEO_20250423_123104907.mp4",
+          "frame": 200,
+          "pt": 0,
+          "onnx": 0,
+          "matched": 0
+        },
+        {
+          "video": "VIDEO_20250423_123104907.mp4",
+          "frame": 500,
+          "pt": 0,
+          "onnx": 0,
+          "matched": 0
+        },
+        {
+          "video": "VIDEO_20250423_123104907.mp4",
+          "frame": 800,
+          "pt": 0,
+          "onnx": 0,
+          "matched": 0
+        },
+        {
+          "video": "VIDEO_20250423_123104907.mp4",
+          "frame": 1100,
+          "pt": 0,
+          "onnx": 0,
+          "matched": 0
+        }
+      ]
+    },
+    "轨迹": {
+      "pt_detections": 32,
+      "onnx_detections": 32,
+      "matched": 32,
+      "match_rate": 1.0,
+      "cls_agree": 1.0,
+      "mean_conf_diff": 0.00098,
+      "mean_iou": 0.9951,
+      "pass": true,
+      "detail": [
+        {
+          "video": "VIDEO_20241109_145459753.mp4",
+          "frame": 0,
+          "pt": 6,
+          "onnx": 6,
+          "matched": 6
+        },
+        {
+          "video": "VIDEO_20241109_145459753.mp4",
+          "frame": 200,
+          "pt": 7,
+          "onnx": 7,
+          "matched": 7
+        },
+        {
+          "video": "VIDEO_20241109_145459753.mp4",
+          "frame": 500,
+          "pt": 7,
+          "onnx": 7,
+          "matched": 7
+        },
+        {
+          "video": "VIDEO_20241109_145459753.mp4",
+          "frame": 800,
+          "pt": 6,
+          "onnx": 6,
+          "matched": 6
+        },
+        {
+          "video": "VIDEO_20241109_145459753.mp4",
+          "frame": 1100,
+          "pt": 6,
+          "onnx": 6,
+          "matched": 6
+        }
+      ]
+    }
+  },
+  "pass": true
+}

@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "channel": "dingtalk",
+  "webhook": "https://oapi.dingtalk.com/robot/send?access_token=REPLACE_WITH_YOUR_TOKEN",
+  "sendkey": "",
+  "idle_sec": 10,
+  "no_target_sec": 15,
+  "cooldown_sec": 60
+}

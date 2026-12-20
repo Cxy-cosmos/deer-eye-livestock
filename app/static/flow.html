@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巡检工作流 · 鹿眸智牧</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/static/flow.css">
+</head>
+<body>
+<div class="wf">
+
+  <header class="wf-head">
+    <div class="wf-brand">
+      <svg class="wf-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 7c-2.4 6.6-7.6 10-11.6 13.2C8.4 23.4 6 27.6 6 32.6 6 39.8 13.6 43 24 43s18-3.2 18-10.4c0-5-2.4-9.2-6.4-12.4C31.6 17 26.4 13.6 24 7z"
+              stroke="currentColor" stroke-width="2.4"/>
+        <path d="M17 14.5 12.5 8M31 14.5 35.5 8" stroke="#f5b942" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>巡检工作流</h1>
+        <p>鹿眸智牧 · 端侧识别 → 在场判定 → 分级预警 → AI 解读</p>
+      </div>
+    </div>
+    <div class="wf-meta">
+      <span class="wf-pill" id="wfSource">等待启动</span>
+      <span class="wf-pill" id="wfClock">--:--:--</span>
+      <span class="wf-pill live" id="wfProgress">0 / 8 步</span>
+    </div>
+  </header>
+
+  <main class="wf-track" id="wfTrack" aria-label="巡检工作流节点"></main>
+
+  <footer class="wf-foot">
+    <span class="wf-summary" id="wfSummary">正在连接巡检服务…</span>
+    <span class="wf-legend">
+      <i class="lg idle"></i>未开始
+      <i class="lg on"></i>已跑通
+      <i class="lg warn"></i>卡住
+    </span>
+  </footer>
+
+</div>
+<script src="/static/flow.js"></script>
+</body>
+</html>

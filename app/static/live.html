@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鹿眸智牧 · 硬件实时演示</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/static/live.css">
+<link rel="stylesheet" href="/static/llm.css">
+<script>
+  /* 内嵌到指挥中心时立刻收起大屏自带顶栏，避免闪一下 */
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');
+</script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="gBrand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1fd1a1"/><stop offset="1" stop-color="#f5b942"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 7c-2.4 6.6-7.6 10-11.6 13.2C8.4 23.4 6 27.6 6 32.6 6 39.8 13.6 43 24 43s18-3.2 18-10.4c0-5-2.4-9.2-6.4-12.4C31.6 17 26.4 13.6 24 7z"
+              fill="none" stroke="url(#gBrand)" stroke-width="2.4"/>
+        <path d="M17 14.5 12.5 8M31 14.5 35.5 8" stroke="#f5b942" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M12.5 8l-2.6 1.4M35.5 8l2.6 1.4" stroke="#f5b942" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="18.6" cy="27" r="2.2" fill="#1fd1a1"/>
+        <circle cx="29.4" cy="27" r="2.2" fill="#1fd1a1"/>
+      </svg>
+      <div class="brand-text">
+        <h1>鹿眸智牧 <span class="tag">硬件实时演示</span></h1>
+        <p>吉林梅花鹿特色产业 · 端云双脑智能体 · 2026 吉林省高校大学生机器人大赛</p>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="sys-chip" id="sysChip" title="服务进程 / 端口 / 运行时长">
+        <i class="sys-dot"></i><span id="sysUptime">运行 --:--</span>
+      </div>
+      <div class="live-pill" id="livePill"><i></i>LIVE</div>
+      <div class="clock" id="clock">--:--:--</div>
+      <button class="icon-btn" id="flowBtn" title="单独窗口打开巡检工作流（可拖到第二块屏）">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="3" y="4" width="6.5" height="5" rx="1.5"/>
+          <rect x="14.5" y="15" width="6.5" height="5" rx="1.5"/>
+          <path d="M9.5 6.5h3.5a2 2 0 0 1 2 2V15" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="fsBtn" title="全屏 (F11)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+        </svg>
+      </button>
+      <button class="icon-btn power-btn" id="powerBtn" title="安全关闭系统（释放摄像头）">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== 主体 ===================== -->
+  <main class="main">
+
+    <!-- 左：实时画面区 -->
+    <section class="stage">
+      <div class="screen-wrap" id="screenWrap">
+        <img id="stream" class="stream" alt="实时摄像头画面">
+        <div class="screen-mask" id="screenMask">
+          <div class="mask-inner">
+            <div class="spinner"></div>
+            <p>正在接入摄像头…</p>
+          </div>
+        </div>
+        <div class="screen-hud">
+          <span class="hud-tag" id="srcTag">实时摄像头</span>
+          <span class="hud-sep">·</span>
+          <span id="resTag">--</span>
+          <span class="hud-deer" id="deerTag" hidden>画面无鹿</span>
+        </div>
+        <div class="src-switch">
+          <button class="src-btn active" data-mode="camera" title="切到 USB 摄像头实时画面">实时摄像头</button>
+          <button class="src-btn" data-mode="demo" title="切到演示素材流，用来看模型检测效果">演示流</button>
+          <select class="demo-pick" id="demoPick" hidden title="选择要演示的视频"></select>
+        </div>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="scanline"></div>
+        <div class="dim-hint" id="dimHint" hidden>画面偏暗，镜头可能没对准 —— 可切「演示流」看检测效果</div>
+      </div>
+
+      <!-- 巡检工作流节点图：每步亮起表示这一步真实跑通了 -->
+      <div class="flow" id="flow" aria-label="巡检工作流">
+        <div class="flow-node" data-k="start">
+          <span class="fn-idx">01</span>
+          <div class="fn-body"><b>启动巡检</b><small id="fnStart">待机</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="capture">
+          <span class="fn-idx">02</span>
+          <div class="fn-body"><b>采集画面</b><small id="fnCapture">--</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="detect">
+          <span class="fn-idx">03</span>
+          <div class="fn-body"><b>端侧识别</b><small id="fnDetect">未启用</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="presence">
+          <span class="fn-idx">04</span>
+          <div class="fn-body"><b>鹿在场确认</b><small id="fnPresence">待判定</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="behavior">
+          <span class="fn-idx">05</span>
+          <div class="fn-body"><b>行为判定</b><small id="fnBehavior">待判定</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="alert">
+          <span class="fn-idx">06</span>
+          <div class="fn-body"><b>分级预警</b><small id="fnAlert">未开启</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="ai">
+          <span class="fn-idx">07</span>
+          <div class="fn-body"><b>AI 解读</b><small id="fnAi">未启用</small></div>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node" data-k="archive">
+          <span class="fn-idx">08</span>
+          <div class="fn-body"><b>归档统计</b><small id="fnArchive">0 帧</small></div>
+        </div>
+      </div>
+
+      <!-- 事件流 -->
+      <div class="events">
+        <div class="panel-head">
+          <h3>实时事件流</h3>
+          <div class="event-actions">
+            <span class="head-meta" id="eventCount">0 条</span>
+            <button class="head-clear" id="eventClear" title="清空事件流（不影响巡检与钉钉推送）">清空</button>
+          </div>
+        </div>
+        <div class="event-list" id="eventList">
+          <div class="event-empty">等待事件…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：模型矩阵 + AI -->
+    <aside class="side">
+
+      <div class="panel models">
+        <div class="panel-head">
+          <h3>模型矩阵</h3>
+          <div class="head-actions">
+            <span class="head-meta" id="modelCount">--</span>
+            <button class="mini-btn" id="analyzeBtn" title="用已启用的大模型立即解析当前画面">◎</button>
+            <button class="mini-btn" id="cfgBtn" title="配置模型">⚙</button>
+          </div>
+        </div>
+        <div class="model-grid" id="modelGrid"></div>
+        <div class="model-extra">
+          <span class="mx-label">视频解析</span>
+          <select id="analysisModel" class="mx-select" title="选择用哪个大模型解析画面"></select>
+          <button type="button" class="mx-toggle" id="analysisToggle" aria-pressed="false">
+            <i></i><span>未启用</span>
+          </button>
+        </div>
+        <div class="model-extra notify-row">
+          <span class="mx-label">预警推送</span>
+          <span class="notify-state" id="notifyState">未配置</span>
+          <button type="button" class="mini-btn" id="notifyBtn" title="配置预警推送（钉钉 / 企业微信 / Server酱）">⚙</button>
+        </div>
+      </div>
+
+      <div class="panel agent">
+        <div class="panel-head">
+          <h3>AI 巡检官 · 小鹿</h3>
+          <div class="agent-head-right">
+            <button type="button" class="stop-speak" id="stopSpeak" title="停止朗读（小鹿正在说话时点这里）" aria-label="停止朗读">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2"/>
+              </svg>
+            </button>
+            <div class="agent-model" id="agentModelHost" title="选择小鹿背后的大模型"></div>
+          </div>
+        </div>
+
+        <div class="chat" id="chat"></div>
+
+        <div class="quick" id="quick">
+          <button class="chip" data-q="status">现在什么情况</button>
+          <button class="chip" data-q="hardware">硬件跑得动吗</button>
+          <button class="chip" data-q="model">你用的哪个模型</button>
+          <button class="chip" data-q="summary">生成巡检简报</button>
+          <button class="chip" data-q="kbBehavior">采食行为怎么识别</button>
+          <button class="chip" data-q="kbIndustry">吉林鹿业规模</button>
+        </div>
+
+        <div class="voice-bar" id="voiceBar" hidden>
+          <span class="vb-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="vb-text" id="voiceBarText">正在聆听…</span>
+          <button type="button" class="vb-stop" id="voiceStop" hidden>停止</button>
+        </div>
+
+        <form class="composer" id="composer">
+          <input id="input" autocomplete="off" placeholder="问小鹿点什么…">
+          <button type="button" class="mic" id="micBtn" aria-pressed="false" title="语音唤醒：点一下开启，说「小鹿小鹿」叫我">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"/>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="submit" class="send" title="发送">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 12l16-8-6 16-3-6-7-2z"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===================== KPI 条 ===================== -->
+  <footer class="kpis">
+    <div class="kpi"><span>画面目标</span><b id="kObj">0</b><i>只</i></div>
+    <div class="kpi"><span>活跃个体</span><b id="kAct">0</b><i>只</i></div>
+    <div class="kpi"><span>读取帧率</span><b id="kFps">0</b><i>FPS</i></div>
+    <div class="kpi"><span>推理延迟</span><b id="kMs">0</b><i>ms</i></div>
+    <div class="kpi"><span>累计采食</span><b id="kEat">0.0</b><i>s</i></div>
+    <div class="kpi"><span>累计饮水</span><b id="kDrink">0.0</b><i>s</i></div>
+    <div class="kpi"><span>已运行</span><b id="kUp">0</b><i>s</i></div>
+  </footer>
+</div>
+
+<!-- ===================== 微信预警推送 ===================== -->
+<div class="modal" id="notifyModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>预警推送</h3>
+      <button class="mini-btn" id="notifyClose">✕</button>
+    </div>
+    <p class="modal-tip">
+      检测到采食/饮水、或检测到轨迹跟踪时，各推一条钉钉；<b>每次播放/每次启用只推一次</b>，不会连续弹。
+      钉钉群机器人最省事：群设置 → 机器人 → 自定义 → 复制 Webhook，安全设置选「自定义关键词」并填 <code>预警</code>。
+      也支持企业微信、Server酱、自定义 Webhook。断网只记录失败，不影响演示。
+    </p>
+    <label>启用
+      <select id="notifyEnabled">
+        <option value="0">关闭</option>
+        <option value="1">开启</option>
+      </select>
+    </label>
+    <label>渠道
+      <select id="notifyChannel">
+        <option value="dingtalk">钉钉群机器人</option>
+        <option value="wecom">企业微信群机器人</option>
+        <option value="serverchan">Server酱（个人微信）</option>
+        <option value="webhook">自定义 Webhook</option>
+      </select>
+    </label>
+    <label>Webhook / SendKey
+      <input id="notifySecret" placeholder="粘贴钉钉机器人 Webhook，或 Server酱 SendKey（留空保持不变）">
+    </label>
+    <label>检测到采食/饮水
+      <select id="notifyBehavior">
+        <option value="1">推送一次</option>
+        <option value="0">不推送</option>
+      </select>
+    </label>
+    <label>检测到轨迹跟踪
+      <select id="notifyTrack">
+        <option value="1">推送一次</option>
+        <option value="0">不推送</option>
+      </select>
+    </label>
+    <div class="modal-foot">
+      <span class="modal-state" id="notifyMsg"></span>
+      <span style="display:flex;gap:8px">
+        <button class="btn" id="notifyTest">发测试</button>
+        <button class="btn primary" id="notifySave">保存</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="powerModal" hidden>
+  <div class="modal-box power-box">
+    <div class="modal-head">
+      <h3>安全关闭演示系统？</h3>
+      <button class="mini-btn" id="powerCancel">✕</button>
+    </div>
+    <p class="modal-tip">会先停止画面采集、释放摄像头，再退出本地服务。关闭后双击「启动实时演示.bat」即可重新开始。</p>
+    <div class="modal-foot">
+      <span class="modal-state" id="powerState"></span>
+      <div class="power-actions">
+        <button class="btn" id="powerKeep">继续演示</button>
+        <button class="btn danger" id="powerOk">关闭系统</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shutdown-screen" id="shutdownScreen" hidden>
+  <div class="sd-inner">
+    <div class="sd-ring"><span></span></div>
+    <h2>已安全关闭</h2>
+    <p>摄像头已释放，端口已归还，不会挡住下一次启动。</p>
+    <p class="sd-hint">下次演示：双击「启动实时演示.bat」，或点「重启实时演示.bat」。</p>
+  </div>
+</div>
+
+<script src="/static/deer-voice.js"></script>
+<script src="/static/deer-listen.js"></script>
+<script src="/static/llm-client.js"></script>
+<script src="/static/live.js"></script>
+</body>
+</html>

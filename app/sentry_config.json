@@ -1,0 +1,14 @@
+{
+  "_说明": "鹿脸唤醒判定阈值。举着鹿照片现场调：看控制台打印的 conf / 面积 / 框内变化，把门槛设在这几项之间。",
+  "conf": 0.62,
+  "min_area": 0.03,
+  "need": 4,
+  "center": 0.78,
+  "interval": 0.4,
+  "light_min": 18.0,
+  "cooldown": 20.0,
+  "motion": 0.01,
+  "box_motion": 0.04,
+  "still_area": 0.12,
+  "brown": 0.25
+}

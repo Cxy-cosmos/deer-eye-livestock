@@ -1,0 +1,17 @@
+# 梅花鹿演示 · 运行环境依赖（交付包已内置，通常无需安装）
+# 仅在需要手动重建环境时使用：python -m pip install -r requirements.txt
+flask==3.1.3
+werkzeug==3.1.9
+jinja2==3.1.6
+markupsafe==3.0.4
+itsdangerous==2.2.0
+click==8.5.0
+blinker==1.9.0
+colorama==0.4.6
+numpy==2.4.6
+opencv-python-headless==5.0.0.93
+pillow==12.3.0
+onnxruntime==1.31.0
+flatbuffers==25.12.19
+packaging==26.3
+protobuf==7.36.2

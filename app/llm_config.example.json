@@ -1,0 +1,15 @@
+{
+  "providers": {
+    "deepseek-flash": {
+      "base_url": "https://api.deepseek.com/v1",
+      "model": "deepseek-flash",
+      "api_key": "sk-REPLACE_WITH_YOUR_API_KEY",
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    }
+  },
+  "active": "deepseek-flash"
+}

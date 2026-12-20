@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>鹿眸智牧 · 梅花鹿智慧健康巡检指挥中心</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/llm.css">
+</head>
+<body>
+<!-- 森林夜幕氛围层 -->
+<div class="ambient" aria-hidden="true">
+  <div class="ambient-glow"></div>
+  <div class="ambient-grid"></div>
+  <svg class="ambient-ridge" viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <path d="M0,180 L120,150 L240,168 L380,110 L500,150 L640,96 L780,140 L920,104 L1060,150 L1200,120 L1340,160 L1440,130 L1440,220 L0,220 Z" fill="rgba(31,209,161,.045)"/>
+    <path d="M0,200 L160,172 L320,190 L480,150 L640,182 L820,140 L1000,180 L1180,152 L1340,186 L1440,166 L1440,220 L0,220 Z" fill="rgba(56,189,248,.035)"/>
+  </svg>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ================= 顶部指挥栏 ================= -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 6c-2 6-7 9-11 12-5 3-7 8-7 14 0 8 8 12 18 12s18-4 18-12c0-6-2-11-7-14-4-3-9-6-11-12z"
+                stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 14c-3-3-4-6-4-9m20 9c3-3 4-6 4-9M18 26c3-3 9-3 12 0M20 33c3 2 5 2 8 0"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="18" cy="23" r="1.6" fill="currentColor"/>
+          <circle cx="30" cy="23" r="1.6" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>鹿眸智牧</h1>
+          <span class="brand-chip">AI 巡检官在线</span>
+        </div>
+        <p class="subtitle">梅花鹿智慧健康巡检指挥中心 · 2026 吉林特色产业智能体</p>
+      </div>
+    </div>
+
+    <div class="mission-bar" aria-label="巡检任务状态">
+      <div class="mission-site">
+        <span class="site-pulse"></span>
+        <div>
+          <b>东舍 · A 区鹿场</b>
+          <small id="missionSub">非接触式巡检 · 巡检批次 01</small>
+        </div>
+      </div>
+      <div class="mission-clock">
+        <span id="clockDate">--</span>
+        <strong id="clockTime">--:--:--</strong>
+      </div>
+    </div>
+
+    <div class="status-lights" id="statusLights">
+      <div class="light" id="lightBehavior"><i class="dot"></i><span>行为模型</span></div>
+      <div class="light" id="lightTrack"><i class="dot"></i><span>轨迹模型</span></div>
+      <div class="light" id="lightDevice"><i class="dot"></i><span>推理设备</span></div>
+    </div>
+
+    <div class="top-actions">
+      <label class="field conf-field">
+        <span>置信度</span>
+        <input type="range" id="confRange" min="0.05" max="0.95" step="0.05" value="0.35">
+        <b id="confText">0.35</b>
+      </label>
+      <label class="field">
+        <span>类别映射</span>
+        <select id="mappingSelect">
+          <option value="default">0=采食 · 1=饮水</option>
+          <option value="swap">0=饮水 · 1=采食</option>
+          <option value="raw">仅显示原始 ID</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost" id="btnReinfer" title="清空缓存并现场重新逐帧推理">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        重新推理
+      </button>
+      <button class="btn btn-ghost" id="btnFullscreen" title="全屏演示 (F)">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        全屏
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 模块切换（巡检指挥中心 / 硬件实时演示） ================= -->
+  <nav class="module-bar glass" aria-label="系统模块切换">
+    <div class="module-tabs" role="tablist">
+      <button class="module-tab active" data-module="patrol" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        巡检指挥中心
+      </button>
+      <button class="module-tab" data-module="live" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M16 11l6-3v8l-6-3z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+        硬件实时演示
+        <i class="module-live-dot" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="module-meta">
+      <span class="module-kb" id="moduleKb">知识库 7 篇 · 已索引</span>
+      <a class="module-link" href="/static/flow.html" target="_blank" rel="noopener" title="单独窗口展示巡检工作流，可拖到第二块屏">
+        工作流大屏
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="4" width="6.5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.9"/>
+          <rect x="14.5" y="15" width="6.5" height="5" rx="1.5" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M9.5 6.5h3.5a2 2 0 0 1 2 2V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <a class="module-link" href="/live" target="_blank" rel="noopener">
+        全屏打开实时大屏
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-8 8M10 5H5v14h14v-5" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ================= 模块一：巡检指挥中心 ================= -->
+  <div class="module-panel" id="modPatrol">
+
+  <!-- ================= 主动巡检告警条（小鹿触发） ================= -->
+  <div class="alert-banner" id="alertBanner" hidden>
+    <span class="alert-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.2M12 17.2v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </span>
+    <div class="alert-text">
+      <b>巡检关注</b>
+      <span id="alertMsg">当前帧未检测到采食/饮水行为，鹿群可能处于休息状态，建议留意</span>
+    </div>
+  </div>
+
+  <!-- ================= 巡检态势 KPI 条 ================= -->
+  <section class="kpi-strip" aria-label="巡检态势总览">
+    <div class="kpi-item glass">
+      <div class="kpi-ico kpi-ico-green">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      </div>
+      <div class="kpi-body"><span>在栏个体</span><strong id="kpiActive">--</strong><small>头 · 当前帧</small></div>
+      <div class="kpi-trend">LIVE</div>
+    </div>
+    <div class="kpi-item glass">
+      <div class="kpi-ico kpi-ico-amber">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 18h16M6 18V9m4 9V5m4 13v-7m4 7V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-body"><span>采食时长</span><strong id="kpiEat">--:--</strong><small>累计 · mm:ss</small></div>
+      <div class="kpi-trend">采食</div>
+    </div>
+    <div class="kpi-item glass">
+      <div class="kpi-ico kpi-ico-blue">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-body"><span>已巡检帧</span><strong id="kpiFrames">0</strong><small>帧 · 本场累计</small></div>
+      <div class="kpi-trend" id="kpiFps">-- FPS</div>
+    </div>
+    <div class="kpi-item glass">
+      <div class="kpi-ico kpi-ico-violet">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-2.7L7 19l1-6-4-4 5.5-.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="kpi-body"><span>健康状态</span><strong id="kpiHealth" class="health-good">正常</strong><small>基于当前帧识别</small></div>
+      <div class="kpi-trend" id="kpiEngine">ONNX</div>
+    </div>
+  </section>
+
+  <!-- ================= 巡检工作流节点图 ================= -->
+  <section class="flow" id="flow" aria-label="巡检工作流">
+    <div class="flow-node" data-k="pick">
+      <span class="fn-idx">01</span>
+      <div class="fn-body"><b>选择素材</b><small id="fnPick">未选择</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="infer">
+      <span class="fn-idx">02</span>
+      <div class="fn-body"><b>逐帧推理</b><small id="fnInfer">待加载</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="detect">
+      <span class="fn-idx">03</span>
+      <div class="fn-body"><b>目标检测</b><small id="fnDetect">待判定</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="behavior">
+      <span class="fn-idx">04</span>
+      <div class="fn-body"><b>行为判定</b><small id="fnBehavior">待判定</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="track">
+      <span class="fn-idx">05</span>
+      <div class="fn-body"><b>轨迹跟踪</b><small id="fnTrack">本段无轨迹</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="alert">
+      <span class="fn-idx">06</span>
+      <div class="fn-body"><b>预警推送</b><small id="fnAlert">未触发</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="ai">
+      <span class="fn-idx">07</span>
+      <div class="fn-body"><b>AI 解读</b><small id="fnAi">规则核</small></div>
+    </div>
+    <div class="flow-arrow"></div>
+    <div class="flow-node" data-k="archive">
+      <span class="fn-idx">08</span>
+      <div class="fn-body"><b>本场统计</b><small id="fnArchive">0 帧</small></div>
+    </div>
+  </section>
+
+  <!-- ================= 视频选择条 ================= -->
+  <section class="video-strip">
+    <div class="strip-head">
+      <h2><span class="head-index">01</span> 巡检素材</h2>
+      <span class="strip-hint" id="stripHint">正在加载素材…</span>
+    </div>
+    <div class="video-cards" id="videoCards">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </section>
+
+  <!-- ================= 主舞台 ================= -->
+  <main class="stage">
+    <section class="main-left">
+      <div class="screen glass">
+        <div class="screen-head">
+          <div class="screen-title">
+            <span class="group-tag" id="groupTag">行为识别</span>
+            <strong id="screenName">—</strong>
+          </div>
+          <div class="screen-meta" id="screenMeta">—</div>
+        </div>
+        <div class="screen-body" id="screenBody">
+          <img id="frameImg" alt="识别与轨迹叠加画面" src="" onerror="window.__frameError && window.__frameError(this)">
+          <!-- 取景框四角 -->
+          <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+          <div class="scanline"></div>
+          <div class="screen-reticle" aria-hidden="true"><i></i><i></i></div>
+          <div class="badge badge-frame" id="frameBadge">0 秒 / 0 秒</div>
+          <div class="badge badge-fps" id="fpsBadge">-- FPS</div>
+          <div class="badge badge-live"><i></i>现场推理</div>
+          <div class="screen-loading" id="screenLoading"><span class="spinner"></span>正在加载演示画面…</div>
+          <div class="progress-overlay" id="progressOverlay" hidden>
+            <div class="progress-card glass">
+              <span class="spinner"></span>
+              <h3>正在现场逐帧推理</h3>
+              <p>模型正在本机重新计算识别结果，用于证明非录屏回放</p>
+              <div class="progress-track"><i id="progressBar"></i></div>
+              <div class="progress-text" id="progressText">0 / 0 帧</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls glass">
+        <button class="btn btn-primary" id="btnPlay" title="播放 / 暂停 (空格)">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>
+          <span id="playText">播放</span>
+        </button>
+        <button class="btn btn-icon" id="btnReplay" title="重播 (R)">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn btn-icon" id="btnPrev" title="上一帧 (←)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h2v14H7zm3 7 9-7v14z"/></svg>
+        </button>
+        <button class="btn btn-icon" id="btnNext" title="下一帧 (→)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h2v14h-2zM5 12l9-7v14z"/></svg>
+        </button>
+        <div class="timeline">
+          <input type="range" id="seekRange" min="0" max="1199" value="0" step="1">
+          <span class="timecode" id="timecode">00:00 / 00:00</span>
+        </div>
+        <label class="field speed-field">
+          <span>倍速</span>
+          <select id="speedSelect">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- ================= 巡检动态 + 本场概览（填满左侧剩余空间） ================= -->
+      <section class="panel glass pulse-panel">
+        <div class="pulse-col pulse-log-col">
+          <div class="pulse-head">
+            <h2><span class="head-index">04</span> 巡检动态</h2>
+            <div class="pulse-actions">
+              <span class="live"><i></i>实时</span>
+              <span class="pulse-count" id="pulseCount">0 条</span>
+              <div class="pulse-page">
+                <button class="pulse-nav" id="btnPulseNewer" title="回到最新记录（或在面板上向上滚轮）">▲</button>
+                <button class="pulse-nav" id="btnPulseOlder" title="查看更早的记录（或在面板上向下滚轮）">▼</button>
+              </div>
+              <button class="btn btn-mini btn-quiet" id="btnClearPulse" title="清空巡检动态记录">清空</button>
+            </div>
+          </div>
+          <ol class="pulse-list" id="pulseList">
+            <li class="pulse-item info" id="pulseEmpty">
+              <div class="pulse-line"><i class="pulse-dot"></i></div>
+              <div class="pulse-body">
+                <time>--:--:--</time><b>等待巡检</b>
+                <span>点播放开始逐帧识别，这里会实时记录每一件现场发生的事</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="pulse-col pulse-stat-col">
+          <div class="pulse-head">
+            <h2>本场概览</h2>
+            <span class="pulse-hint" id="ovSource">--</span>
+          </div>
+          <div class="overview-grid">
+            <div class="ov-item">
+              <span>累计巡检帧</span>
+              <b id="ovFrames">0</b>
+              <i>帧 · 本场</i>
+            </div>
+            <div class="ov-item">
+              <span>同帧目标峰值</span>
+              <b id="ovPeak">0</b>
+              <i>个 · 峰值</i>
+            </div>
+            <div class="ov-item ov-accent">
+              <span>平均置信度</span>
+              <b id="ovConf">--</b>
+              <i>% · 主目标</i>
+            </div>
+            <div class="ov-item">
+              <span>推理耗时</span>
+              <b id="ovMs">--</b>
+              <i>ms · 单帧</i>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= 右侧栏 ================= -->
+    <aside class="sidebar">
+
+      <!-- AI 巡检官（新增·核心创意） -->
+      <section class="panel glass agent-panel">
+        <div class="panel-head agent-head">
+          <div class="agent-identity">
+            <div class="agent-avatar" id="deerAvatar" aria-hidden="true" title="鹿场巡检官 · 小鹿">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="deerFace" x1="32" y1="22" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#d99a5b"/><stop offset="1" stop-color="#a8633a"/>
+                  </linearGradient>
+                  <linearGradient id="deerAntler" x1="32" y1="4" x2="32" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#f6d98f"/><stop offset="1" stop-color="#c98f3c"/>
+                  </linearGradient>
+                </defs>
+                <g class="deer-head">
+                  <g class="deer-antler" stroke="url(#deerAntler)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M26 24 C23 18 20 14 15 8"/>
+                    <path d="M20 16 C16 15 12 15 8 11"/>
+                    <path d="M17 12 C14 9 11 9 7 7"/>
+                    <path d="M38 24 C41 18 44 14 49 8"/>
+                    <path d="M44 16 C48 15 52 15 56 11"/>
+                    <path d="M47 12 C50 9 53 9 57 7"/>
+                  </g>
+                  <path d="M23 28 C15 23 8 25 5 31 C10 36 19 36 23 31 Z" fill="#b9784b" stroke="#8a5533" stroke-width="1"/>
+                  <path d="M20.5 29 C15 26 10 27.5 8 31 C11 33.5 17 34 20.5 30.5 Z" fill="#e8b9a0"/>
+                  <path d="M41 28 C49 23 56 25 59 31 C54 36 45 36 41 31 Z" fill="#b9784b" stroke="#8a5533" stroke-width="1"/>
+                  <path d="M43.5 29 C49 26 54 27.5 56 31 C53 33.5 47 34 43.5 30.5 Z" fill="#e8b9a0"/>
+                  <path d="M32 22 C22 22 16 30 17 40 C18 49 25 56 32 58 C39 56 46 49 47 40 C48 30 42 22 32 22 Z" fill="url(#deerFace)" stroke="#8a5533" stroke-width="1"/>
+                  <path d="M32 23 L28.5 33 L32 30.5 L35.5 33 Z" fill="#f3e3cf" opacity=".9"/>
+                  <g fill="#f3e3cf" opacity=".85">
+                    <circle cx="22" cy="39" r="1.5"/><circle cx="24" cy="45" r="1.3"/><circle cx="20.5" cy="46.5" r="1"/>
+                    <circle cx="42" cy="39" r="1.5"/><circle cx="40" cy="45" r="1.3"/><circle cx="43.5" cy="46.5" r="1"/>
+                  </g>
+                  <g class="deer-eye">
+                    <ellipse cx="25" cy="37" rx="4.2" ry="5" fill="#fff"/>
+                    <ellipse cx="39" cy="37" rx="4.2" ry="5" fill="#fff"/>
+                    <ellipse cx="25.5" cy="37.5" rx="2.4" ry="3.2" fill="#3a2418"/>
+                    <ellipse cx="38.5" cy="37.5" rx="2.4" ry="3.2" fill="#3a2418"/>
+                    <circle cx="24.6" cy="36" r="1" fill="#fff"/>
+                    <circle cx="37.6" cy="36" r="1" fill="#fff"/>
+                  </g>
+                  <g class="deer-brow" fill="none" stroke="#6e4326" stroke-width="1.7" stroke-linecap="round">
+                    <path d="M19.5 31.5 L26 29.5"/>
+                    <path d="M44.5 31.5 L38 29.5"/>
+                  </g>
+                  <ellipse cx="32" cy="50" rx="9.5" ry="7" fill="#f3e3cf"/>
+                  <path d="M29 47 L35 47 L32 50 Z" fill="#4a2f22"/>
+                  <path class="deer-mouth-idle" d="M32 50.5 L32 53 M32 53 C30 55.5 27.5 54.5 26.5 53 M32 53 C34 55.5 36.5 54.5 37.5 53" stroke="#7a4a30" stroke-width="1.4" stroke-linecap="round"/>
+                  <ellipse class="deer-mouth-talk" cx="32" cy="53.5" rx="3" ry="2.6" fill="#7a3f34"/>
+                </g>
+              </svg>
+              <i class="avatar-live"></i>
+            </div>
+            <div>
+              <h2>AI 巡检官 · 小鹿</h2>
+              <span class="agent-status"><i></i>正盯着画面呢 · 有事您说话</span>
+            </div>
+          </div>
+          <div class="agent-head-actions">
+            <div class="agent-model" id="agentModelHost" title="选择小鹿背后的大模型"></div>
+            <button class="btn btn-mini btn-voice is-on" id="btnVoice" title="小鹿语音：开（点击关闭）" aria-pressed="true">
+              <svg class="ico-voice-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M16 9c1.2 1 1.8 2.2 1.8 3s-.6 2-1.8 3M18.6 6.4c2 1.7 3 3.6 3 5.6s-1 3.9-3 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <svg class="ico-voice-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M17 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span class="voice-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="voiceLabel">语音开</span>
+            </button>
+            <button class="btn btn-mini btn-stop" id="stopSpeak" title="立即停止小鹿朗读">停</button>
+            <button class="btn btn-mini" id="btnClearChat" title="清空对话">清空</button>
+          </div>
+        </div>
+
+        <div class="agent-chat" id="agentChat" aria-live="polite">
+          <div class="chat-msg bot">
+            <div class="chat-bubble">嗨，我是小鹿，在这片鹿场守了好些年啦。谁在吃、谁在喝、谁到处溜达，我都替你盯着——不过我说的每句话都对着画面来，绝不瞎编。你点个播放，或者直接问我就行。</div>
+            <span class="chat-time">小鹿</span>
+          </div>
+        </div>
+
+        <div class="quick-asks" id="quickAsks">
+          <button class="ask-chip" data-q="summary">📋 说说这一帧</button>
+          <button class="ask-chip" data-q="health">🩺 大伙儿状态咋样</button>
+          <button class="ask-chip" data-q="behavior">🌿 它们在干什么呀</button>
+          <button class="ask-chip" data-q="abnormal">⚠️ 有没有异常的家伙</button>
+          <button class="ask-chip" data-q="kbBehavior">📚 采食行为怎么识别</button>
+          <button class="ask-chip" data-q="kbIndustry">🐏 吉林梅花鹿产业现状</button>
+        </div>
+
+        <form class="agent-input" id="agentForm">
+          <input type="text" id="agentInput" placeholder="问现场情况，或问梅花鹿知识…" autocomplete="off">
+          <button type="button" class="btn btn-mic" id="btnMic" aria-pressed="false" title="语音唤醒：点一下开启，说「小鹿小鹿」叫我">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"/>
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="submit" class="btn btn-send" title="发送">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4l4 8-4 8z"/></svg>
+          </button>
+        </form>
+        <p class="agent-disclaimer">现场数字来自本机真实识别 · 知识问答优先引用知识库并标注来源 · 大模型可选，断网自动降级</p>
+      </section>
+
+      <!-- 实时识别结果 -->
+      <section class="panel glass result-panel">
+        <div class="panel-head">
+          <h2><span class="head-index">02</span> 实时识别结果</h2>
+          <span class="live"><i></i>LIVE</span>
+        </div>
+
+        <div class="primary-result">
+          <div class="conf-ring" id="confRing"><span id="confValue">--</span></div>
+          <div class="primary-text">
+            <div class="primary-label" id="primaryLabel">等待识别</div>
+            <div class="primary-sub" id="primarySub">当前帧主行为 · 置信度</div>
+          </div>
+        </div>
+
+        <div class="list-head"><span>当前帧目标</span><span id="objectCount">0 个</span></div>
+        <div class="target-list" id="targetList">
+          <div class="empty-hint">播放后显示检测目标</div>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card"><span>采食时长</span><b id="statEating">00:00</b><i class="bar bar-green"></i></div>
+          <div class="stat-card"><span>饮水时长</span><b id="statDrinking">00:00</b><i class="bar bar-amber"></i></div>
+          <div class="stat-card"><span>活跃个体</span><b id="statActive">0</b><i class="bar bar-blue"></i></div>
+        </div>
+      </section>
+
+      <!-- 轨迹 / 检测框示意 -->
+      <section class="panel glass trail-panel">
+        <div class="panel-head">
+          <h2><span class="head-index">03</span> <span id="trailTitle">当前帧检测框示意</span></h2>
+          <button class="btn btn-mini" id="btnClearTrail" title="清空轨迹拖尾" hidden>清空拖尾</button>
+        </div>
+        <div class="trail-wrap"><canvas id="trailCanvas" width="640" height="360"></canvas></div>
+        <div class="trail-legend" id="trailLegend"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="footDevice">推理设备：--</span>
+    <span id="footTiming">推理耗时：--</span>
+    <span id="footCache">缓存：--</span>
+    <span id="footMapping">映射：--</span>
+    <span class="shortcuts">空格 播放/暂停 · ← → 逐帧 · R 重播 · F 全屏</span>
+  </footer>
+
+  </div><!-- /#modPatrol -->
+
+  <!-- ================= 模块二：硬件实时演示（内嵌大屏） ================= -->
+  <div class="module-panel" id="modLive" hidden>
+    <div class="live-frame-head">
+      <div class="live-frame-title">
+        <span class="live-badge"><i></i>LIVE</span>
+        <b>硬件实时演示</b>
+        <small>摄像头 → ONNX Runtime → 检测引擎 → 指挥大屏</small>
+      </div>
+      <div class="live-frame-actions">
+        <span class="live-frame-hint" id="liveFrameHint">首次切到本模块才接入摄像头</span>
+        <button class="btn btn-mini" id="btnLiveReload" title="重新载入实时模块">重新载入</button>
+        <a class="btn btn-mini" href="/live" target="_blank" rel="noopener" title="新窗口全屏打开">全屏 ↗</a>
+      </div>
+    </div>
+    <div class="live-frame-wrap" id="liveFrameWrap">
+      <div class="live-frame-mask" id="liveFrameMask">
+        <span class="spinner"></span>
+        <p>正在接入硬件实时演示…</p>
+      </div>
+      <iframe id="liveFrame" title="硬件实时演示大屏"
+              data-src="/live?embed=1"
+              allow="camera; microphone; autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+
+</div>
+<script src="/static/deer-voice.js" defer></script>
+<script src="/static/deer-listen.js" defer></script>
+<script src="/static/llm-client.js" defer></script>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

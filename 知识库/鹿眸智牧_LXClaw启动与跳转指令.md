@@ -11,7 +11,7 @@
 ```text
 请打开「鹿眸智牧」演示系统，按下面规则执行：
 
-1. 项目目录：C:\Users\14679\.openclaw-lxclaw\workspace\梅花鹿演示_交付包
+1. 项目目录：%USERPROFILE%\.openclaw-lxclaw\workspace\梅花鹿演示_交付包
    先读同目录下 知识库\鹿眸智牧_LXClaw启动与跳转指令.md 的第 2、3 节。
 2. 先读 app\.live_url 得到实际地址（可能不是 8765），访问 {地址}/api/system/ping：
    - 返回 ok=true：只执行 Start-Process "{地址}/"，然后停止，不要重启服务。
@@ -35,7 +35,7 @@
 
 | 项目 | 值 |
 |---|---|
-| LXClaw 工作区内的项目 | `C:\Users\14679\.openclaw-lxclaw\workspace\梅花鹿演示_交付包` |
+| LXClaw 工作区内的项目 | `%USERPROFILE%\.openclaw-lxclaw\workspace\梅花鹿演示_交付包` |
 | 内置 Python | `runtime\python.exe` |
 | 控制脚本 | `deer_ctl.py` |
 | 地址记录文件 | `app\.live_url`（内容是实际地址，通常 `http://127.0.0.1:8765/live`） |
@@ -111,7 +111,7 @@ Write-Host "已打开：$base/"
 LXClaw 的工作区限制在：
 
 ```
-C:\Users\14679\.openclaw-lxclaw\workspace
+%USERPROFILE%\.openclaw-lxclaw\workspace
 ```
 
 如果项目目录不存在，在 **LXClaw 外** 的 PowerShell 里执行一次（二选一）：
@@ -119,7 +119,7 @@ C:\Users\14679\.openclaw-lxclaw\workspace
 **方式 A：目录联接（推荐，秒完成，不复制 375 MB）**
 
 ```powershell
-$src = "C:\Users\14679\Documents\xwechat_files\wxid_4vexj0c128un22_b2f1\msg\file\2026-11\梅花鹿演示_交付包_二次开发版(3)\梅花鹿演示_交付包"
+$src = "<你本地保存的二次开发版解压目录>\梅花鹿演示_交付包_二次开发版(3)\梅花鹿演示_交付包"   # 改成你本地实际路径
 $dst = "$env:USERPROFILE\.openclaw-lxclaw\workspace\梅花鹿演示_交付包"
 if (-not (Test-Path $dst)) { cmd /c mklink /J "$dst" "$src" }
 Test-Path "$dst\runtime\python.exe"
@@ -128,7 +128,7 @@ Test-Path "$dst\runtime\python.exe"
 **方式 B：完整复制（沙箱严格拒绝联接时用）**
 
 ```powershell
-$src = "C:\Users\14679\Documents\xwechat_files\wxid_4vexj0c128un22_b2f1\msg\file\2026-11\梅花鹿演示_交付包_二次开发版(3)\梅花鹿演示_交付包"
+$src = "<你本地保存的二次开发版解压目录>\梅花鹿演示_交付包_二次开发版(3)\梅花鹿演示_交付包"   # 改成你本地实际路径
 $dst = "$env:USERPROFILE\.openclaw-lxclaw\workspace\梅花鹿演示_交付包"
 robocopy "$src" "$dst" /E /NFL /NDL /NJH /NJS /XD "$src\logs" "$src\app\__pycache__" /XF *.pyc
 if ($LASTEXITCODE -le 7) { "复制完成" } else { "复制失败：$LASTEXITCODE" }
@@ -208,7 +208,7 @@ LXClaw 完成后应满足：
 ```text
 做一次鹿眸智牧演示前的预防检查，只读、不删不装不改，发现异常就停、只报结论。
 
-路径：C:\Users\14679\.openclaw-lxclaw\workspace\梅花鹿演示_交付包
+路径：%USERPROFILE%\.openclaw-lxclaw\workspace\梅花鹿演示_交付包
 1. 读 app\.live_url 拿真实地址（端口会顺延，别写死 8765），访问 {地址}/api/system/ping 报 ok 或不通。
 2. 跑 .\runtime\python.exe deer_ctl.py doctor，只报体检结论。
 3. ping 不通才执行一次 .\runtime\python.exe deer_ctl.py start --no-open，等 30 秒；通就不启动，只 Start-Process "{地址}/" 一次。
@@ -236,7 +236,7 @@ LXClaw 完成后应满足：
 
 ```text
 好。先检查本机端侧服务能不能用，只读、不要启动、不要改任何文件。
-路径 C:\Users\14679\.openclaw-lxclaw\workspace\梅花鹿演示_交付包
+路径 %USERPROFILE%\.openclaw-lxclaw\workspace\梅花鹿演示_交付包
 读 app\.live_url 拿真实地址，访问 {地址}/api/system/ping，再跑 .\runtime\python.exe deer_ctl.py doctor。
 把端口、摄像头、模型、素材四项体检结果报给我。
 ```
